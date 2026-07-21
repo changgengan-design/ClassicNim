@@ -1,0 +1,20 @@
+﻿# Codex internal agents directory
+.agents/
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# PowerShell artifacts
+*.ps1.xml
+
+# Local secrets (Cloudflare API token, GitHub PAT, etc.)
+.env
+.env.*
+!.env.example
+UsersAdministratorAppDataLocalTempgit-credentials
