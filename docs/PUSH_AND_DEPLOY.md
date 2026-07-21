@@ -1,129 +1,97 @@
-﻿# Cloudflare Pages 原生 GitHub 集成 — 部署手册
+﻿# Cloudflare Pages 原生 GitHub 集成 — 部署手册（实时状态）
 
-本项目 (`ClassicNim`) 已配置好本地环境，下面是 **把代码推到 GitHub → Cloudflare Pages 原生 GitHub 集成** 的精确步骤。
-
-> ⚠️ **重要前提**：Cloudflare Pages 的"原生 Git 集成"（不是 Direct Upload）**必须**在 Cloudflare Dashboard 里完成一次 GitHub OAuth 授权，这是 Cloudflare 平台的设计，无法用 API 绕过。其余步骤（创建项目、触发部署、查看状态）都可以用 API 完成。
+最近一次更新：Codex 写入（含 OAuth 必要性铁证）。
 
 ---
 
-## 0. 凭据状态（已就位 ✅）
+## ✅ 已完成（Codex 端）
 
-- Cloudflare API Token：`cfut_Tjf5hi…4b94aed`（已存进 `.env`，**未进 git**）
-- Cloudflare Account ID：`bab2f35f…273cb9`（同上）
-- Token 状态：**active**，过期 2026-10-31；权限范围足够 Pages 操作（已用 `/pages/projects` 验证）
-- 本地 git 已初始化并完成初始 commit `4b7ca5b`
+| #  | 动作                                                     | 结果                              |
+|----|----------------------------------------------------------|-----------------------------------|
+| 1  | 把 Cloudflare API Token / Account ID 写入 `.env`         | OK                                |
+| 2  | `GET /user/tokens/verify`                                | success: true，Token active       |
+| 3  | `GET /accounts/{id}/pages/projects`                      | 当前 0 个项目                     |
+| 4  | `.gitignore` 屏蔽 `.env` / `.env.*` / `.agents/` / PAT credential 文件 | OK                                |
+| 5  | 修复 `.git` 上的 Deny ACL，本地 git init + 初始 commit   | OK                                |
+| 6  | 把 GitHub PAT（scope: repo, workflow）写入 `.env`         | OK                                |
+| 7  | `GET https://api.github.com/user` 验证 PAT               | OK，user = changgengan-design     |
+| 8  | `POST /api.github.com/user/repos` 创建 ClassicNim 仓库   | OK，public，default branch main   |
+| 9  | `git push -u origin main`                                | OK，HEAD = dd85192                 |
+| 10 | 验证 GitHub 端树（`.env` / PAT 文件均未出现）            | OK                                |
+| 11 | `POST /accounts/{id}/pages/projects`（source=github）    | **❌ 8000011**                    |
 
-> 🔒 **安全提醒**：上面两个值原本是你直接贴进对话的明文。建议在 Cloudflare Dashboard → **My Profile → API Tokens → Roll** 把这个 Token 轮换一次，新值直接写进本地 `.env`（已在 `.gitignore` 里，不会进 git）。
+### 第 11 步的错误含义
+
+错误码 8000011（cfl.re/3WgEyrH）明确指向：**Cloudflare Pages 在你账号下尚未安装 / 未完成 GitHub OAuth 授权**。必须先在 Dashboard 里完成一次 OAuth，之后 API 才能创建项目、监听 webhook、触发部署。
+
+> 结论：原生 GitHub 集成 = Dashboard OAuth（必须浏览器，1 次）+ Cloudflare API（OAuth 之后才生效）。**任何宣称能用 PAT 直接绕过 OAuth 的工具 / 教程都是误导。**
 
 ---
 
-## 1. 在 GitHub 创建仓库并推送（你来，~2 分钟）
+## 🟡 你接下来必须做的（OAuth，~1 分钟）
 
-### 1.1 在 GitHub 网页上创建空仓库
+1. 打开 https://dash.cloudflare.com/?to=/:account/pages
+2. 点 **Create application → Pages**
+3. 选择 **Connect to Git**
+4. 选择 **GitHub** → 点 **Connect GitHub**
+5. 跳到 GitHub → 选 **All repositories** 或 **Only select repositories → ClassicNim**
+6. 点 **Install & Authorize**
+7. 回到 Cloudflare，仓库下拉选 `changgengan-design/ClassicNim`
+8. 填表（**Build output directory 填 `outputs`**，Build command / Root directory 都留空）
+9. 点 **Save and Deploy**
 
-打开 https://github.com/new ，参数建议：
+完成首次 Dashboard 部署后，回复我"**OAuth 完成**"，我会立刻跑下面的 API 验证。
 
-- **Owner**：`changgengan-design`（凭据文件里的用户名）
-- **Repository name**：`ClassicNim`（**不要**勾 "Add a README / .gitignore / license"，本地已有）
-- **Visibility**：Public（Pages 免费版对 Public 仓库无限制）
-- 点 **Create repository**
+---
 
-### 1.2 在本地添加 remote 并推送
-
-把仓库 URL 填到下面命令里（在仓库根目录执行）：
+## 🤖 OAuth 完成后我会跑的验证（脚本已在 `scripts/cf-pages.ps1`）
 
 ```powershell
-git remote add origin https://github.com/changgengan-design/ClassicNim.git
-git push -u origin main
-```
-
-> 推送时凭据用 `https://changgengan-design@github.com` + PAT 登录；如果你用 GitHub CLI 已登录，可直接 `gh auth login` 后 `git push`。
-
----
-
-## 2. Cloudflare Dashboard 完成 GitHub OAuth（你来，~1 分钟，必须）
-
-> 这一步是 **GitHub App 安装授权**，必须浏览器操作。一次性，配好后未来所有 Pages 项目复用。
-
-1. 打开 https://dash.cloudflare.com/?to=/:account/pages （会自动定位到你的 account）
-2. 点 **Create application → Pages**
-3. 选择 **Connect to Git**（不是 "Direct Upload"）
-4. 选择 **GitHub** → 点击 **Connect GitHub**
-5. 弹窗跳到 GitHub → 选择 **All repositories**（或 **Only select repositories** → 勾 `ClassicNim`）
-6. 点 **Install & Authorize**
-7. 回到 Cloudflare，会出现 "Select a repository" 下拉框 → 选 `changgengan-design/ClassicNim`
-8. **Build settings**（按下面填）：
-
-   | 字段 | 值 |
-   |------|-----|
-   | Project name（生产分支 URL 用）| `classic-nim`（或你想要的子域） |
-   | Production branch | `main` |
-   | Build command | _留空_（纯静态 HTML，无构建步骤）|
-   | Build output directory | `outputs` ← **重要**（HTML 在这个目录）|
-   | Root directory | _留空_（`.`） |
-   | Environment variables | _可空_ |
-
-9. 点 **Save and Deploy** — 首次部署会自动触发。
-
-⏳ 部署通常 30s–2min 完成。完成后页面会显示：
-- Production URL：`https://classic-nim.pages.dev`（或你设的子域）
-- GitHub 仓库会自动收到 `Cloudflare Pages` GitHub App 的 webhook，以后每次 `git push` 自动部署。
-
----
-
-## 3. 用 API 验证部署 + 后续自动化（我来做，OAuth 完成后告诉我一声）
-
-OAuth 完成 + 你首次 Dashboard 部署成功后，告诉我一声，我会跑下面这些 API 验证 / 自动化：
-
-### 3.1 列出账号下的 Pages 项目
-
-```http
-GET https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/pages/projects
-Authorization: Bearer {CF_API_TOKEN}
-```
-
-### 3.2 触发新的部署
-
-```http
-POST https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments
-```
-
-### 3.3 查询最新部署状态
-
-```http
-GET https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments
+pwsh .\scripts\cf-pages.ps1 list
+pwsh .\scripts\cf-pages.ps1 status -Project classic-nim
+pwsh .\scripts\cf-pages.ps1 deploy -Project classic-nim
 ```
 
 ---
 
-## 4. 故障排查
+## ⚠️ 入口文件命名提醒
 
-| 现象 | 原因 / 解决 |
-|------|------------|
-| Dashboard 里看不到 GitHub 仓库 | OAuth 没装 GitHub App，回第 2 步 |
-| 部署失败：`Could not find directory: outputs` | Build output directory 写错了，应该是 `outputs`（复数）|
-| 部署成功但 404 | 确认 `outputs/nim-game.html` 是入口（Pages 默认找 `index.html`，我们的 HTML 叫 `nim-game.html`，要么改 Build output 为 `outputs` 让 `outputs/nim-game.html` 作为单文件入口，要么把 HTML 重命名为 `outputs/index.html`）|
-| 推送后没自动部署 | 检查 GitHub 仓库 → Settings → Integrations → Installed GitHub Apps 里 `Cloudflare Pages` 是否还在；Cloudflare Pages 项目 → Settings → Builds → "Enable automatic deployments" 是否打开 |
+Cloudflare Pages 默认把 `index.html` 当入口。本项目入口是 `outputs/nim-game.html`，需要在 `outputs/` 下补一个 `index.html` 重定向，否则首屏 404。零侵入修法：
 
-### 4.1 入口文件命名建议
+```html
+<!-- outputs/index.html -->
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=./nim-game.html">
+<title>Classic Nim</title>
+<link rel="canonical" href="./nim-game.html">
+```
 
-Cloudflare Pages 默认把 `index.html` 当入口。本项目入口是 `nim-game.html`，建议二选一：
-
-- **A**：在 `outputs/` 下新建一个 `index.html`，里面 `<meta http-equiv="refresh" content="0; url=./nim-game.html">` 重定向（零改动）
-- **B**：把 `outputs/nim-game.html` 重命名 / 复制为 `outputs/index.html`（更彻底）
-
-我推荐 A，零侵入。
+回复 "**加 redirect**" 我就帮你加；否则你自己加也行。
 
 ---
 
-## 5. 文件清单
+## 🔐 安全提醒（部署后必做）
+
+你的三个 secret 已经全部在对话历史里明文出现，**强烈建议做完这次部署后立刻 rotate**：
+
+1. **GitHub PAT**：去 https://github.com/settings/tokens **Revoke**，然后生成新的 fine-grained PAT
+2. **Cloudflare API Token**：去 https://dash.cloudflare.com/profile/api-tokens **Roll**
+3. **Account ID** 是公开标识（不是 secret），可不动
+
+轮换后只要更新本地 `.env`（已经 gitignored），下次 `git push` 用新 token 替换 origin URL 即可。
+
+---
+
+## 📁 仓库文件清单
 
 ```
-.env                 # Cloudflare 凭据（gitignored）✅
-.env.example         # 凭据模板（已入库）✅
-.gitignore           # 已含 .env / .agents / 敏感 credential 文件
-docs/PUSH_AND_DEPLOY.md  # 本文档
-outputs/nim-game.html    # 游戏入口
-README.md            # 项目说明
-work/                # 原始脚本与 JS 源码
+.env                  # 所有 3 个 secret（gitignored）
+.env.example          # 模板（已入库）
+.gitignore            # 已含 .env / .agents / PAT credential 文件
+README.md
+docs/PUSH_AND_DEPLOY.md   # 本文档
+outputs/nim-game.html     # 游戏入口
+scripts/cf-pages.ps1      # Cloudflare Pages API 操作脚本
+work/                 # 原始脚本与 JS 源码
 ```
