@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1024">
-<title>经典尼姆博弈 · Classic Nim</title>
+<title>Classic Nim · The Classic Game</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { height: 100%; }
@@ -89,7 +89,7 @@ button { font-family: inherit; }
 .music-toggle .vol-icon { font-size: 16px; }
 
 
-  /* === Header 控制区：提示开关 === */
+  /* === Header controls: hint toggle === */
   .header-controls { display: flex; align-items: center; gap: 12px; }
   .hint-toggle {
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
@@ -115,7 +115,7 @@ button { font-family: inherit; }
   .toggle-switch input:checked + .toggle-slider { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
   .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
 
-  /* === 简化后的提示面板 === */
+  /* === Simplified hint panel === */
   .hint-panel.simple-hint { padding: 14px 20px; font-size: 14px; }
   .hint-panel.simple-hint.hidden { display: none; }
   .hint-panel.simple-hint .hint-row { gap: 10px; }
@@ -129,7 +129,7 @@ button { font-family: inherit; }
   }
   .hint-panel.simple-hint .hint-icon { font-size: 18px; flex-shrink: 0; }
 
-  /* === 屏幕 D：游戏规则 === */
+  /* === Screen D: game rules === */
   #screen-d {
     min-width: 620px; max-width: 720px; padding: 32px 40px 36px;
     position: relative; max-height: 88vh; overflow-y: auto;
@@ -184,81 +184,81 @@ button { font-family: inherit; }
 
 </style>
 </head>
-<body><section id="screen-a" class="screen active" aria-label="启动页">
+<body><section id="screen-a" class="screen active" aria-label="Start screen">
 <div class="logo">🎮</div>
-<h1>经典尼姆博弈</h1>
-<p class="subtitle">体验博弈论的经典智慧 · 经典 3-5-7 配置</p>
+<h1>Classic Nim</h1>
+<p class="subtitle">Experience the timeless wisdom of game theory · the classic 3·5·7 setup</p>
 <div class="btn-group">
-<button class="btn large" onclick="onUserGesture(); showScreen(&apos;b&apos;); music.setScene(&apos;splash&apos;);">🎮 经典模式</button>
-<button class="btn large secondary" onclick="onUserGesture(); showScreen(&apos;d&apos;);">📖 游戏规则</button>
+<button class="btn large" onclick="onUserGesture(); showScreen(&apos;b&apos;); music.setScene(&apos;splash&apos;);">🎮 Classic Mode</button>
+<button class="btn large secondary" onclick="onUserGesture(); showScreen(&apos;d&apos;);">📖 How to Play</button>
 </div>
-<p class="meta">v0.2.1 · 提示默认关闭</p>
+<p class="meta">v0.2.1 · hints off by default</p>
 </section>
 
-<section id="screen-b" class="screen" aria-label="先手选择">
-<span class="back-link" onclick="onUserGesture(); showScreen(&apos;a&apos;); music.setScene(&apos;splash&apos;);">← 返回</span>
-<h2>选择先手</h2>
-<p class="hint">经典 3-5-7：3 堆石子，分别为 3 / 5 / 7 颗</p>
+<section id="screen-b" class="screen" aria-label="Choose first player">
+<span class="back-link" onclick="onUserGesture(); showScreen(&apos;a&apos;); music.setScene(&apos;splash&apos;);">← Back</span>
+<h2>Choose Who Goes First</h2>
+<p class="hint">Classic 3·5·7: 3 piles with 3 / 5 / 7 stones</p>
 <div class="btn-group">
-<button class="btn large" onclick="onUserGesture(); startGame(&apos;player&apos;);">👤 玩家先手</button>
-<button class="btn large" onclick="onUserGesture(); startGame(&apos;system&apos;);">🤖 系统先手</button>
+<button class="btn large" onclick="onUserGesture(); startGame(&apos;player&apos;);">👤 Player Goes First</button>
+<button class="btn large" onclick="onUserGesture(); startGame(&apos;system&apos;);">🤖 System Goes First</button>
 </div>
-<p class="choice-hint">提示：先手玩家在「3 · 5 · 7」配置下方可必胜</p>
+<p class="choice-hint">Tip: in the 3·5·7 setup the first player wins with perfect play</p>
 </section>
 
-<section id="screen-c" class="screen" aria-label="游戏主界面">
+<section id="screen-c" class="screen" aria-label="Game board">
 <div class="game-header">
-<span class="game-title">经典尼姆博弈</span>
+<span class="game-title">Classic Nim</span>
 <div class="header-controls">
-<label class="hint-toggle" id="hint-toggle-label" title="开启后提示面板会直接告诉你该怎么走">
-<span class="hint-toggle-label">💡 提示</span>
+<label class="hint-toggle" id="hint-toggle-label" title="When enabled, the hint panel tells you the best move">
+<span class="hint-toggle-label">💡 Hint</span>
 <span class="toggle-switch">
 <input type="checkbox" id="hint-switch" onchange="toggleHints()">
 <span class="toggle-slider"></span>
 </span>
 </label>
-<button class="restart-link" onclick="onUserGesture(); restartFromGame();" title="返回先手选择">↻ 重新开始</button>
+<button class="restart-link" onclick="onUserGesture(); restartFromGame();" title="Back to first-player selection">↻ Restart</button>
 </div>
 </div>
-<div id="status-bar" class="status-bar player-turn">👤 玩家回合</div>
+<div id="status-bar" class="status-bar player-turn">👤 Your Turn</div>
 
 <div id="hint-panel" class="hint-panel simple-hint hidden">
 <div class="hint-row">
 <span class="hint-icon">🎯</span>
-<span class="hint-suggestion" id="hint-suggestion">从第 1 堆拿走 1 颗</span>
+<spa<span class="hint-suggestion" id="hint-suggestion">Take 1 from pile 1</span>
 </div>
 </div>
 
 <div class="piles-container" id="piles-container"></div>
 <div class="operation-area" id="operation-area">
-<div class="operation-hint">点击上方任意一堆开始操作</div>
+<div class="operation-hint">Click any pile above to begin</div>
 </div>
 </section>
 
 
 
-<section id="screen-d" class="screen" aria-label="游戏规则">
-<span class="back-link" onclick="onUserGesture(); showScreen(&apos;a&apos;);">← 返回</span>
-<h2>📖 经典尼姆 · 游戏规则</h2>
-<p class="rules-intro">尼姆博弈（Nim）是流传最广的经典数学博弈之一，据说源于中国。本作采用 3 堆配置：<strong>3 · 5 · 7</strong>。</p>
+<section id="screen-d" class="screen" aria-label="Game rules">
+<span class="back-link" onclick="onUserGesture(); showScreen(&apos;a&apos;);">← Back</span>
+<h2>📖 Classic Nim · How to Play</h2>
+<p class="rules-intro">Nim is one of the most celebrated classical games in combinatorial game theory, and is said to have originated in China. This edition uses a 3-pile setup: <strong>3 · 5 · 7</strong>.</p>
 <div class="rules-steps">
 
 <div class="rules-step">
 <div class="rules-step-num">1</div>
 <div class="rules-step-body">
-<h3>游戏目标</h3>
-<p>你和对手轮流从<strong>任意一堆石子中拿掉至少 1 颗</strong>。<strong>拿到最后一颗石子的人获胜</strong>。</p>
+<h3>Goal</h3>
+<p>You and your opponent alternate turns. On each turn, remove at least 1 stone from any single pile. <strong>The player who takes the last stone wins.</strong></p>
 </div>
 </div>
 
 <div class="rules-step">
 <div class="rules-step-num">2</div>
 <div class="rules-step-body">
-<h3>如何操作</h3>
+<h3>How to Move</h3>
 <ul>
-<li>点击上方任意一堆石子，将其「选中」。</li>
-<li>下方会出现 1 到该堆数量的按钮，点击选择要拿掉几颗。</li>
-<li>确认后即轮到对手（系统）操作。</li>
+<li>Click any pile above to select it.</li>
+<li>Buttons numbered 1 to the pile size appear below; click one to choose how many stones to take.</li>
+<li>Confirm to pass the turn to the opponent (the system).</li>
 </ul>
 </div>
 </div>
@@ -266,52 +266,52 @@ button { font-family: inherit; }
 <div class="rules-step">
 <div class="rules-step-num">3</div>
 <div class="rules-step-body">
-<h3>轮流进行</h3>
-<p>你和系统交替落子。<strong>不能跳过</strong>，也不能「不拿」。每一手必须从某一堆中至少拿走 1 颗。</p>
+<h3>Taking Turns</h3>
+<p>You and the system alternate turns. You cannot skip a turn, and you cannot take zero — <strong>every move must remove at least 1 stone</strong> from some pile.</p>
 </div>
 </div>
 
 <div class="rules-step">
 <div class="rules-step-num">4</div>
 <div class="rules-step-body">
-<h3>胜负判定</h3>
-<p>当<strong>所有石堆都被拿空</strong>时，由<strong>最后一手拿取</strong>的人获胜。这就是所谓的「<strong>正常玩法</strong>」（Normal Play）。</p>
+<h3>Winning</h3>
+<p>When <strong>every pile is empty</strong>, the player who took the last stone wins. This is the standard <strong>Normal Play</strong> convention.</p>
 </div>
 </div>
 
 <div class="rules-step">
 <div class="rules-step-num">5</div>
 <div class="rules-step-body">
-<h3>本局配置</h3>
-<p>采用经典 <strong>3 · 5 · 7</strong> 配置：共 3 堆，分别有 <strong>3</strong> / <strong>5</strong> / <strong>7</strong> 颗石子。先手玩家只要掌握「<strong>Nim-sum ≠ 0</strong>」的原则即可必胜。</p>
+<h3>This Setup</h3>
+<p>Classic <strong>3 · 5 · 7</strong> setup: 3 piles of <strong>3</strong>, <strong>5</strong>, and <strong>7</strong> stones. The first player can force a win simply by keeping the <strong>Nim-sum ≠ 0</strong>.</p>
 </div>
 </div>
 
 </div>
 <div class="rules-tips">
-<h3>💡 新手提示</h3>
-<p>进入游戏后，右上角有一个<span class="kbd">💡 提示</span>开关。<strong>建议开启它</strong>，提示面板会直接告诉你「该从哪一堆拿几颗」，跟着做就能赢。熟悉之后可以随时关闭提示来挑战自己！</p>
+<h3>💡 Beginner Tip</h3>
+<p>During play, the <span class="kbd">💡 Hint</span> toggle in the top-right will tell you exactly which pile and how many stones to take. <strong>It is recommended that you keep it on</strong> while learning — follow the suggestion to win, then turn it off whenever you are ready to challenge yourself!</p>
 </div>
 <div class="btn-group">
-<button class="btn large" onclick="onUserGesture(); showScreen(&apos;b&apos;); music.setScene(&apos;selection&apos;);">🎮 开始游戏</button>
-<button class="btn large secondary" onclick="onUserGesture(); showScreen(&apos;a&apos;);">🏠 返回主页</button>
+<button class="btn large" onclick="onUserGesture(); showScreen(&apos;b&apos;); music.setScene(&apos;selection&apos;);">🎮 Start Game</button>
+<button class="btn large secondary" onclick="onUserGesture(); showScreen(&apos;a&apos;);">🏠 Back to Home</button>
 </div>
 </section>
 <div id="hand" class="hand" aria-hidden="true">✋</div>
 
-<button id="music-toggle" class="music-toggle" onclick="toggleMusic()" title="背景音乐开关">
+<button id="music-toggle" class="music-toggle" onclick="toggleMusic()" title="Toggle background music">
 <span class="vol-icon">🔊</span>
-<span id="music-label">音乐 开</span>
+<span id="music-label">Music On</span>
 </button>
 
 <div id="modal" class="modal-overlay" role="dialog" aria-modal="true">
 <div class="modal">
 <div id="modal-emoji" class="modal-emoji">🎉</div>
-<div id="modal-title" class="modal-title win">你赢了！</div>
-<div id="modal-message" class="modal-message">恭喜你赢得了这一局博弈。</div>
+<div id="modal-title" class="modal-title win">You Win!</div>
+<div id="modal-message" class="modal-message">Congratulations on winning this match.</div>
 <div class="btn-group">
-<button class="btn" onclick="onUserGesture(); playAgain();">🔄 再来一局</button>
-<button class="btn secondary" onclick="onUserGesture(); backToMenu();">🏠 返回主菜单</button>
+<button class="btn" onclick="onUserGesture(); playAgain();">🔄 Play Again</button>
+<button class="btn secondary" onclick="onUserGesture(); backToMenu();">🏠 Back to Home</button>
 </div>
 </div>
 </div>
@@ -319,7 +319,7 @@ button { font-family: inherit; }
 <script>
 'use strict';
 /* ====================================================
- * 经典尼姆博弈 · 核心逻辑 + 提示 + 背景音乐
+ * Classic Nim · core logic + hints + background music
  * ==================================================== */
 var INITIAL_PILES = [3, 5, 7];
 
@@ -334,7 +334,7 @@ var state = {
   hintsEnabled: false
 };
 
-/* ---------- 1) Nim-sum 提示 ---------- */
+/* ---------- 1) Nim-sum hint ---------- */
 function computeNimsum(piles) { return piles[0] ^ piles[1] ^ piles[2]; }
 
 function updateHint() {
@@ -342,7 +342,7 @@ function updateHint() {
   if (!panel) return;
   var sug = document.getElementById('hint-suggestion');
 
-  // 提示开关关闭：隐藏整个面板
+  // Hint toggle off: hide the entire panel
   if (!state.hintsEnabled) {
     panel.className = 'hint-panel simple-hint hidden';
     return;
@@ -352,40 +352,40 @@ function updateHint() {
   var p = state.piles;
   var nimsum = computeNimsum(p);
 
-  // 游戏结束
+  // Game over
   if (!state.gameActive) {
     panel.className = 'hint-panel simple-hint neutral';
-    sug.innerHTML = '🏁 本局已结束，点击「再来一局」继续';
+    sug.innerHTML = '🏁 Game over — click Play Again to continue';
     return;
   }
 
-  // 系统回合：仅显示等待状态，不透露系统策略
+  // System turn: only show a waiting state, do not reveal strategy
   if (state.currentPlayer !== 'player') {
     panel.className = 'hint-panel simple-hint neutral';
-    sug.innerHTML = '🤖 等待系统出招…';
+    sug.innerHTML = '🤖 Waiting for the system…';
     return;
   }
 
-  // 玩家回合：判断是否必胜
+  // Player turn: check for a forced win
   if (nimsum === 0) {
     panel.className = 'hint-panel simple-hint losing';
-    sug.innerHTML = '⚠ 当前不利，随便走一步挑战一下！';
+    sug.innerHTML = '⚠ Losing position — pick any move and have fun!';
     return;
   }
 
-  // 必胜：直接告诉最优步
+  // Winning position: show the optimal move
   panel.className = 'hint-panel simple-hint winning';
   for (var i = 0; i < p.length; i++) {
     if (p[i] === 0) continue;
     var target = p[i] ^ nimsum;
     if (target < p[i]) {
-      sug.innerHTML = '🎯 从第 <strong>' + (i + 1) + '</strong> 堆拿走 <strong>' + (p[i] - target) + '</strong> 颗';
+      sug.innerHTML = '🎯 Take <strong>' + (p[i] - target) + '</strong> from pile <strong>' + (i + 1) + '</strong>';
       return;
     }
   }
-  sug.innerHTML = '🎯 当前可获胜，尝试找一步让 Nim-sum 归零';
+  sug.innerHTML = '🎯 Winning position — find a move that drives the Nim-sum to 0';
 }
-/* ---------- 2) 屏幕切换 ---------- */
+/* ---------- 2) Screen switching ---------- */
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
   var target = document.getElementById('screen-' + name);
@@ -396,7 +396,7 @@ function showScreen(name) {
   music.setScene(sc);
 }
 
-/* ---------- 3) 游戏流程 ---------- */
+/* ---------- 3) Game flow ---------- */
 function startGame(firstPlayer) {
   state.piles = INITIAL_PILES.slice();
   state.firstPlayer = firstPlayer;
@@ -408,7 +408,7 @@ function startGame(firstPlayer) {
   renderPiles();
   updateStatus();
   updateHint();
-  resetOperationArea('点击上方任意一堆开始操作');
+  resetOperationArea('Click any pile above to begin');
   showScreen('c');
   if (music.enabled) music.setScene(firstPlayer === 'system' ? 'gameplay_system' : 'gameplay_player');
   if (firstPlayer === 'system') { setTimeout(systemTurn, 600); }
@@ -423,10 +423,10 @@ function restartFromGame() {
 function updateStatus() {
   var bar = document.getElementById('status-bar');
   bar.classList.remove('player-turn', 'system-turn', 'idle');
-  if (!state.gameActive)       { bar.classList.add('idle');        bar.innerHTML = '🏁 游戏结束'; }
-  else if (state.animating)    { bar.classList.add('system-turn'); bar.innerHTML = '🤖 系统拿取中…'; }
-  else if (state.currentPlayer === 'player') { bar.classList.add('player-turn'); bar.innerHTML = '👤 玩家回合'; }
-  else                          { bar.classList.add('system-turn'); bar.innerHTML = '🤖 系统回合'; }
+  if (!state.gameActive)       { bar.classList.add('idle');        bar.innerHTML = '🏁 Game Over'; }
+  else if (state.animating)    { bar.classList.add('system-turn'); bar.innerHTML = '🤖 System is taking stones…'; }
+  else if (state.currentPlayer === 'player') { bar.classList.add('player-turn'); bar.innerHTML = '👤 Your Turn'; }
+  else                          { bar.classList.add('system-turn'); bar.innerHTML = '🤖 System Turn'; }
 }
 
 function renderPiles() {
@@ -440,11 +440,11 @@ function renderPiles() {
     var canClick = state.gameActive && !state.animating && state.currentPlayer === 'player' && count > 0;
     if (!canClick) pile.classList.add('disabled'); else pile.classList.add('interactive');
     var stonesHtml = count === 0
-      ? '<span class="operation-hint">（空）</span>'
+      ? '<span class="operation-hint">(empty)</span>'
       : Array.from({ length: count }, function () { return '<span class="stone"></span>'; }).join('');
     pile.innerHTML =
-      '<div class="pile-label">第 ' + (i + 1) + ' 堆</div>' +
-      '<div class="pile-count">' + count + ' 颗</div>' +
+      '<div class="pile-label">Pile ' + (i + 1) + '</div>' +
+      '<div class="pile-count">' + count + ' stones</div>' +
       '<div class="pile-stones" data-pile="' + i + '">' + stonesHtml + '</div>';
     if (canClick) {
       pile.addEventListener('click', function () { onUserGesture(); playClick(); selectPile(i); });
@@ -475,14 +475,14 @@ function selectPile(i) {
   area.innerHTML = '';
   var hint = document.createElement('div');
   hint.className = 'operation-hint';
-  hint.innerHTML = '已选中 <strong>第 ' + (i + 1) + ' 堆</strong>，请选择要拿取的数量';
+  hint.innerHTML = '<strong>Pile ' + (i + 1) + '</strong> selected — choose how many to take';
   area.appendChild(hint);
   var buttons = document.createElement('div');
   buttons.className = 'number-buttons';
   for (var n = 1; n <= count; n++) {
     var btn = document.createElement('button');
     btn.className = 'number-btn';
-    btn.textContent = n + ' 颗';
+    btn.textContent = n + ' stones';
     (function (pileIdx, take) {
       btn.addEventListener('click', function () { onUserGesture(); playerTake(pileIdx, take); });
     })(i, n);
@@ -511,13 +511,13 @@ function playerTake(pileIdx, count) {
     updateStatus();
     renderPiles();
     updateHint();
-    resetOperationArea('系统正在思考…');
+    resetOperationArea('System is thinking…');
     if (music.enabled) music.setScene('gameplay_system');
     setTimeout(systemTurn, 500);
   }, 300);
 }
 
-/* AI：Nim-sum 必胜策略 */
+/* AI: Nim-sum winning strategy */
 function computeAIMove() {
   var piles = state.piles;
   var nimsum = piles[0] ^ piles[1] ^ piles[2];
@@ -551,7 +551,7 @@ function systemTurn() {
       updateStatus();
       renderPiles();
       updateHint();
-      resetOperationArea('轮到你了，点击上方任意一堆');
+      resetOperationArea('Your turn — click any pile above');
       if (music.enabled) music.setScene('gameplay_player');
     }, 320);
   });
@@ -620,7 +620,7 @@ function checkWinAndShow() {
     updateStatus();
     renderPiles();
     updateHint();
-    resetOperationArea('游戏结束');
+    resetOperationArea('Game over');
     setTimeout(showResult, 500);
     return true;
   }
@@ -634,12 +634,12 @@ function showResult() {
   var title = document.getElementById('modal-title');
   var msg = document.getElementById('modal-message');
   if (playerWon) {
-    emoji.textContent = '🎉'; title.textContent = '你赢了！'; title.className = 'modal-title win';
-    msg.innerHTML = '恭喜你拿走了最后一颗石子，赢得了这局博弈！';
+    emoji.textContent = '🎉'; title.textContent = 'You Win!'; title.className = 'modal-title win';
+    msg.innerHTML = 'You took the last stone — well played!';
     if (music.enabled) music.setScene('win');
   } else {
-    emoji.textContent = '😢'; title.textContent = '你输了，再来一局？'; title.className = 'modal-title lose';
-    msg.innerHTML = '系统巧妙地拿走了最后一颗石子。<br>再接再厉吧！';
+    emoji.textContent = '😢'; title.textContent = 'You Lost — Try Again?'; title.className = 'modal-title lose';
+    msg.innerHTML = 'The system took the last stone with a clever move.<br>Better luck next time!';
     if (music.enabled) music.setScene('lose');
   }
   modal.classList.add('active');
@@ -648,7 +648,7 @@ function showResult() {
 function playAgain() { document.getElementById('modal').classList.remove('active'); startGame(state.firstPlayer); }
 function backToMenu() { document.getElementById('modal').classList.remove('active'); hideHand(); showScreen('a'); }
 /* ====================================================
- * Web Audio API · 程序化背景音乐 & 音效（零文件依赖）
+ * Web Audio API · procedural music & SFX (no asset files)
  * ==================================================== */
 var music = (function () {
   var ctx = null, master = null, delay = null, delayFB = null, delayOut = null;
@@ -806,9 +806,9 @@ async function toggleMusic() {
   var icon = btn.querySelector('.vol-icon');
   var label = document.getElementById('music-label');
   if (nowMuted) {
-    icon.textContent = '🔇'; label.textContent = '音乐 关'; btn.classList.add('muted');
+    icon.textContent = '🔇'; label.textContent = 'Music Off'; btn.classList.add('muted');
   } else {
-    icon.textContent = '🔊'; label.textContent = '音乐 开'; btn.classList.remove('muted');
+    icon.textContent = '🔊'; label.textContent = 'Music On'; btn.classList.remove('muted');
     var screen = document.querySelector('.screen.active');
     if (screen) {
       var n2 = screen.id.replace('screen-', '');
@@ -826,9 +826,9 @@ function onUserGesture() {
   var icon = btn.querySelector('.vol-icon');
   var label = document.getElementById('music-label');
   if (music.isMuted()) {
-    icon.textContent = '🔇'; label.textContent = '音乐 关'; btn.classList.add('muted');
+    icon.textContent = '🔇'; label.textContent = 'Music Off'; btn.classList.add('muted');
   } else {
-    icon.textContent = '🔊'; label.textContent = '音乐 开'; btn.classList.remove('muted');
+    icon.textContent = '🔊'; label.textContent = 'Music On'; btn.classList.remove('muted');
   }
 }
 

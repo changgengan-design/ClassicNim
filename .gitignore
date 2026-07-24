@@ -1,4 +1,4 @@
-﻿# Codex internal agents directory
+# Codex internal agents directory
 .agents/
 
 # OS / editor cruft
@@ -18,3 +18,6 @@ Thumbs.db
 .env.*
 !.env.example
 UsersAdministratorAppDataLocalTempgit-credentials
+
+# Translation backup (created by Codex during the zh -> en step; safe to delete)
+outputs/*.zh.bak
